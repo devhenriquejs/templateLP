@@ -13,8 +13,10 @@ import ProblemSolution from './components/ProblemSolution';
 const Benefits = lazy(() => import('./components/Benefits'));
 const SocialProof = lazy(() => import('./components/SocialProof'));
 const AboutSection = lazy(() => import('./components/AboutSection'));
+const FaqSection = lazy(() => import('./components/FaqSection'));
 const FormContact = lazy(() => import('./components/FormContact'));
 const Footer = lazy(() => import('./components/Footer'));
+const WhatsAppButton = lazy(() => import('./components/WhatsAppButton'));
 
 /**
  * Componente principal da aplicação
@@ -54,6 +56,7 @@ function App() {
             <Benefits content={defaultContent.benefits} />
             <SocialProof content={defaultContent.socialProof} />
             <AboutSection content={defaultContent.about} />
+            <FaqSection content={defaultContent.faq} />
             <FormContact content={defaultContent.contact} />
           </Suspense>
         </MainContent>
@@ -62,6 +65,16 @@ function App() {
         <Suspense fallback={<div style={{ height: '200px', background: '#334155' }}></div>}>
           <Footer content={defaultContent.footer} />
         </Suspense>
+
+        {/* Botão flutuante de WhatsApp (só aparece se houver telefone configurado) */}
+        {defaultContent.contact.info.phone && (
+          <Suspense fallback={null}>
+            <WhatsAppButton
+              phone={defaultContent.contact.info.phone}
+              message={defaultContent.contact.whatsappGreeting}
+            />
+          </Suspense>
+        )}
       </AppContainer>
     </ThemeProvider>
   );

@@ -18,8 +18,9 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Send, CheckCircle, AlertCircle, X } from 'lucide-react';
 
-// Importa tipos e estilos
+// Importa tipos, estilos e utilitários
 import type { ContentConfig } from '../../types';
+import { buildWhatsAppLink } from '../../utils/whatsapp';
 import {
   StyledSection,
   SectionContainer,
@@ -116,7 +117,6 @@ const FeedbackModal: FC<FeedbackModalProps> = ({
   errorTitle,
   onClose,
 }) => {
-  <ModalTitle>{type === 'success' ? successTitle : errorTitle}</ModalTitle>;
   if (!isOpen) return null;
 
   return (
@@ -127,7 +127,7 @@ const FeedbackModal: FC<FeedbackModalProps> = ({
           <ModalIcon>
             {type === 'success' ? <CheckCircle size={24} /> : <AlertCircle size={24} />}
           </ModalIcon>
-          <ModalTitle>{type === 'success' ? 'Sucesso!' : 'Erro!'}</ModalTitle>
+          <ModalTitle>{type === 'success' ? successTitle : errorTitle}</ModalTitle>
           <ModalCloseButton onClick={onClose}>
             <X size={20} />
           </ModalCloseButton>
@@ -173,46 +173,60 @@ function FormContact({ content }: FormContactProps) {
 
   /**
    * Função para lidar com o envio do formulário
+   *
+   * Se houver webhook configurado (VITE_WEBHOOK_URL — Zapier, Make.com
+   * ou API própria), envia para ele. Caso contrário, a mensagem vai
+   * pelo WhatsApp: abre uma conversa com os dados do formulário já
+   * preenchidos, para o telefone da seção de contato.
    */
   const onSubmit = async (data: unknown) => {
     setIsSubmitting(true);
 
     try {
-      // Aqui você pode configurar o endpoint do seu webhook
-      // Por exemplo: Zapier, Make.com, ou sua própria API
-      const webhookUrl = import.meta.env.VITE_WEBHOOK_URL;
-      if (!webhookUrl) {
-        setModalState({
-          isOpen: true,
-          type: 'error',
-          message: 'Formulário não configurado. Defina VITE_WEBHOOK_URL no .env.',
-        });
-        setIsSubmitting(false);
-        return;
-      }
+      const formData = data as Record<string, unknown>;
+      const webhookUrl = import.meta.env.VITE_WEBHOOK_URL as string | undefined;
 
-      const response = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...(data as Record<string, unknown>),
-          timestamp: new Date().toISOString(),
-          source: content.source,
-        }),
-      });
-
-      if (response.ok) {
-        setModalState({
-          isOpen: true,
-          type: 'success',
-          message: content.form.successMessage,
+      if (webhookUrl) {
+        const response = await fetch(webhookUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            ...formData,
+            timestamp: new Date().toISOString(),
+            source: content.source,
+          }),
         });
-        reset();
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
       } else {
-        throw new Error(`HTTP ${response.status}`);
+        // Sem webhook: entrega pelo WhatsApp, com a mensagem montada
+        // a partir dos campos do formulário.
+        const phone = content.info.phone;
+        if (!phone) {
+          throw new Error('Telefone de WhatsApp não configurado.');
+        }
+
+        const lines = content.form.fields
+          .map((field) => {
+            const value = String(formData[field.name] ?? '').trim();
+            return value ? `${field.label}: ${value}` : null;
+          })
+          .filter((line): line is string => line !== null);
+
+        const message = `Olá! Vim pela landing page.\n\n${lines.join('\n')}`;
+        window.open(buildWhatsAppLink(phone, message), '_blank', 'noopener,noreferrer');
       }
+
+      setModalState({
+        isOpen: true,
+        type: 'success',
+        message: content.form.successMessage,
+      });
+      reset();
     } catch (error) {
       console.error('Erro ao enviar formulário:', error);
       setModalState({

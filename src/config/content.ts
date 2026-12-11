@@ -113,12 +113,24 @@ export interface ContentConfig {
     }>;
   };
 
+  // Seção de Perguntas Frequentes (FAQ)
+  faq: {
+    title: string;
+    subtitle: string;
+    description: string;
+    items: Array<{
+      question: string;
+      answer: string;
+    }>;
+  };
+
   // Seção de Contato
   contact: {
     title: string;
     subtitle: string;
     description: string;
     source: string;
+    whatsappGreeting: string;
     form: {
       fields: Array<{
         name: string;
@@ -196,6 +208,7 @@ export const defaultContent: ContentConfig = {
       { label: 'Benefícios', href: '#benefits' },
       { label: 'Prova Social', href: '#social-proof' },
       { label: 'Sobre', href: '#about' },
+      { label: 'FAQ', href: '#faq' },
       { label: 'Contato', href: '#contact' },
     ],
     cta: {
@@ -323,11 +336,50 @@ export const defaultContent: ContentConfig = {
     ],
   },
 
+  faq: {
+    title: 'Perguntas Frequentes',
+    subtitle: 'Tire suas dúvidas',
+    description: 'As respostas para as dúvidas mais comuns sobre a criação da sua landing page.',
+    items: [
+      {
+        question: 'Quanto custa uma landing page?',
+        answer:
+          'O valor depende do escopo: número de seções, integrações (WhatsApp, formulário, pagamento) e prazo. Peça um orçamento sem compromisso pelo formulário ou pelo WhatsApp — respondo com o valor e o prazo em até 1 dia útil.',
+      },
+      {
+        question: 'Em quanto tempo minha página fica pronta?',
+        answer:
+          'Landing pages simples ficam prontas em 3 a 7 dias úteis após a confirmação do conteúdo (textos, imagens e informações do negócio). Projetos com integrações ou muitas seções podem levar um pouco mais — o prazo exato vai no orçamento.',
+      },
+      {
+        question: 'O que está incluído na landing page?',
+        answer:
+          'Design responsivo (funciona no celular e no computador), textos e botões pensados para converter visita em contato, formulário de contato, botão de WhatsApp, carregamento rápido e configuração básica de SEO.',
+      },
+      {
+        question: 'Preciso ter domínio e hospedagem?',
+        answer:
+          'Não necessariamente. Se você já tiver domínio e hospedagem, uso os seus. Se não tiver, te ajudo a registrar o domínio e configurar a hospedagem — o custo deles é à parte, pago direto ao provedor.',
+      },
+      {
+        question: 'A página aparece no Google?',
+        answer:
+          'Sim: a página já sai com título, descrição e estrutura básica de SEO. Para ranquear em buscas mais competitivas, o ideal é combinar com conteúdo e divulgação contínua.',
+      },
+      {
+        question: 'E se eu quiser mudar algo depois de pronta?',
+        answer:
+          'Você tem direito a ajustes após a entrega (pequenas mudanças de texto, imagem e cores). Mudanças maiores viram um novo orçamento — sem surpresa.',
+      },
+    ],
+  },
+
   contact: {
     title: 'Vamos conversar?',
     subtitle: 'Sua landing page começa aqui',
     description: 'Entre em contato e vamos tirar sua ideia do papel.',
     source: 'Landing Page Template',
+    whatsappGreeting: 'Olá! Vim pela sua landing page e quero saber mais.',
     form: {
       fields: [
         {
